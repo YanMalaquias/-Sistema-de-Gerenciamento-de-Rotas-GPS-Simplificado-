@@ -15,7 +15,19 @@ Aplicativo de terminal em C para estudar grafos direcionados usando matriz e lis
 
 ## Compilar e executar
 
-Execute os comandos na pasta do projeto:
+Antes de compilar, abra o terminal **MSYS2 UCRT64** e entre na pasta onde o repositório foi clonado ou extraído. Se ele estiver em `Downloads`, use:
+
+```bash
+cd "$HOME/Downloads/-Sistema-de-Gerenciamento-de-Rotas-GPS-Simplificado-clone"
+```
+
+`$HOME` aponta para a pasta da sua conta do Windows no MSYS2. Se o projeto estiver em outro local, ajuste o caminho. Confirme que está na pasta certa:
+
+```bash
+ls main.c rotas.txt
+```
+
+Esse comando deve listar os dois arquivos. Se aparecer `No such file or directory`, corrija o caminho antes de compilar. O prompt do terminal não deve terminar em `~`; ele deve mostrar a pasta do projeto.
 
 **Windows (MSYS2 UCRT64):**
 

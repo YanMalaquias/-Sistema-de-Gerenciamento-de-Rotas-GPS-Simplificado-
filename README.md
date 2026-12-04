@@ -1,163 +1,90 @@
-# Sistema de Gerenciamento de Rotas (GPS Simplificado)
+# Sistema de Análise e Exploração de Redes (Grafos)
 
-Aplicativo de terminal escrito em C para cadastrar cidades e estradas, consultar a rede e encontrar a rota de menor distância entre duas cidades.
+Aplicativo de terminal em C para estudar grafos direcionados usando matriz e lista de adjacência, percorrer vértices com BFS e DFS, analisar conectividade/ciclos e, como funcionalidade extra, calcular rotas de menor distância com Dijkstra.
 
 ## Requisitos
 
-- Um compilador C: GCC no Windows/Linux ou Clang (instalado pelas ferramentas de linha de comando do Xcode) no macOS.
-- Um terminal.
-- Para clonar o repositório pelo terminal, Git. Também é possível baixar o projeto como ZIP pelo GitHub.
+- GCC (Windows/Linux) ou Clang (macOS).
+- Terminal com suporte a UTF-8.
 
-## Preparar o compilador
+### Preparar compilador
 
-### Windows
+- **Windows:** instale o [MSYS2](https://www.msys2.org/), abra o terminal **UCRT64** e execute `pacman -S --needed mingw-w64-ucrt-x86_64-gcc`.
+- **Ubuntu/Debian:** `sudo apt update && sudo apt install build-essential`.
+- **macOS:** instale as ferramentas de linha de comando com `xcode-select --install`.
 
-1. Instale o [MSYS2](https://www.msys2.org/).
-2. No menu Iniciar, abra **MSYS2 UCRT64** (não o terminal **MSYS2 MSYS**).
-3. Instale o GCC nesse terminal:
+## Compilar e executar
 
-   ```bash
-   pacman -S --needed mingw-w64-ucrt-x86_64-gcc
-   ```
+Execute os comandos na pasta do projeto:
 
-4. Confirme a instalação:
-
-   ```bash
-   gcc --version
-   ```
-
-Use o terminal **MSYS2 UCRT64** para compilar. O GCC instalado pelo MSYS2 pode não ser reconhecido no PowerShell ou no Prompt de Comando sem configuração adicional do `PATH`.
-
-### Ubuntu ou Debian
+**Windows (MSYS2 UCRT64):**
 
 ```bash
-sudo apt update
-sudo apt install build-essential
-```
-
-### macOS
-
-Instale as ferramentas de linha de comando do Xcode:
-
-```bash
-xcode-select --install
-```
-
-## Baixar, compilar e executar
-
-Baixe o ZIP pelo GitHub e extraia-o, ou clone o repositório:
-
-```bash
-git clone https://github.com/YanMalaquias/-Sistema-de-Gerenciamento-de-Rotas-GPS-Simplificado-.git
-```
-
-Abra um terminal **na pasta do projeto**, onde estão o arquivo `.c` e `rotas.txt`. No VS Code, por exemplo, abra essa pasta e escolha **Terminal > Novo Terminal**. Como o arquivo-fonte se chama somente `.c` (sem nome antes da extensão), use `-x c` para informar explicitamente ao GCC que ele contém código C.
-
-### Windows (MSYS2 UCRT64)
-
-```bash
-gcc -x c .c -o gps_terminal.exe -Wall -Wextra
+gcc -std=c11 -Wall -Wextra main.c -o gps_terminal.exe
 ./gps_terminal.exe
 ```
 
-### Linux
+**Linux:**
 
 ```bash
-gcc -x c .c -o gps_terminal -Wall -Wextra
+gcc -std=c11 -Wall -Wextra main.c -o gps_terminal
 ./gps_terminal
 ```
 
-### macOS
-
-O comando `gcc` usa o Clang instalado pelas ferramentas de linha de comando do Xcode:
+**macOS (Clang):**
 
 ```bash
-gcc -x c .c -o gps_terminal -Wall -Wextra
+clang -std=c11 -Wall -Wextra main.c -o gps_terminal
 ./gps_terminal
 ```
 
-Execute o programa a partir da pasta do projeto para que ele encontre automaticamente o arquivo `rotas.txt`. O terminal também permite interagir com o menu e ver mensagens de erro.
+Na inicialização, o programa carrega `rotas.txt` automaticamente quando esse arquivo existe no diretório de execução. Os arquivos de teste também podem ser carregados pela opção 11. O carregamento substitui a rede atual.
 
-## Como usar
-
-Ao iniciar, o programa procura por `rotas.txt` na pasta atual. Se o arquivo existir, a rede é carregada automaticamente; caso contrário, o sistema começa vazio. Para que essa carga automática funcione, execute o programa a partir da pasta que contém o arquivo.
-
-O menu oferece:
+## Opções do menu
 
 | Opção | Ação |
 | --- | --- |
-| `1` | Cadastrar uma cidade. Nomes vazios ou que contenham `;` não são aceitos; nomes repetidos não diferenciam maiúsculas de minúsculas. |
-| `2` | Cadastrar uma estrada entre duas cidades existentes. Informe cidades pelo nome ou pelo número exibido, uma distância positiva e se a estrada é de mão dupla. A distância aceita ponto ou vírgula decimal. |
-| `3` | Listar as cidades e estradas cadastradas. |
-| `4` | Calcular a rota de menor distância. Informe origem e destino pelo nome ou número. O resultado mostra o trajeto, a distância total, os trechos e as distâncias acumuladas. |
-| `5` | Salvar a rede em um arquivo. Pressione Enter para usar `rotas.txt` ou informe outro nome. |
-| `6` | Carregar a rede de um arquivo. Pressione Enter para usar `rotas.txt` ou informe outro nome. O carregamento substitui a rede que está atualmente na memória. |
-| `0` | Encerrar o programa. |
+| 1 | Cadastrar vértice/cidade. Nomes vazios, repetidos ou contendo `;` são recusados. |
+| 2 | Cadastrar aresta/estrada direcionada. Escolha origem, destino, distância positiva e se o sentido inverso também deve ser criado (`<->`). Cidades não existentes, auto-laços e distâncias inválidas são conexões inválidas. |
+| 3 | Exibir matriz com distância na célula e zero quando não há aresta, seguida da legenda dos números. |
+| 4 | Exibir lista de adjacência por vértice; vértices sem saída mostram `(sem conexões)`. |
+| 5 | Executar BFS pela lista, mostrando nível, não alcançados e uso da fila FIFO. |
+| 6 | Executar DFS recursiva pela lista, mostrando entrada/saída, não alcançados e pilha de chamadas. |
+| 7 | Comparar matriz/lista, BFS pela lista e pela matriz, DFS, memória estimada, densidade e análise das complexidades. |
+| 8 | Exibir graus de entrada/saída, vértices isolados, grupos obtidos por BFS repetida e detecção de ciclo direcionado por cores. |
+| 9 | Encontrar menor distância ponderada com Dijkstra e heap mínima. |
+| 10 | Salvar a rede. Enter usa `rotas.txt`; outro nome grava em um arquivo escolhido. |
+| 11 | Carregar um arquivo, substituindo a rede atual; linhas inválidas são ignoradas e contabilizadas. |
+| 12 | Manter a listagem tradicional de cidades e estradas. |
+| 0 | Encerrar e liberar a memória das arestas. |
 
-O sistema permite até 100 cidades. Estradas são direcionadas: uma estrada de mão dupla é armazenada como duas estradas, uma em cada sentido. Se cadastrar novamente uma estrada existente no mesmo sentido, a distância anterior é atualizada.
+O limite é de 100 cidades. A ordem das vizinhas nas buscas é crescente pelo número da cidade (índice de cadastro), tanto na lista quanto na matriz. Uma estrada de mão dupla é armazenada como duas arestas direcionadas.
 
-## Como o código funciona
+## Representações e algoritmos
 
-### Representação da rede
+- **Matriz:** `double[V][V]`; zero indica que não há estrada, e valores positivos guardam distâncias. Consulta de aresta O(1), armazenamento O(V²) e BFS pela matriz O(V²).
+- **Lista:** uma lista encadeada de arestas de saída por cidade; armazenamento O(V+E), BFS/DFS O(V+E). A matriz permanece sincronizada com a lista no cadastro, atualização de distância e carregamento; ambas são limpas ao substituir a rede.
+- **BFS:** usa fila circular manual e vetor de visitados; descobre os vértices por níveis e minimiza o número de arestas em grafos não ponderados.
+- **DFS:** recursiva; a pilha de chamadas guarda a exploração em profundidade. Não garante caminho com menos arestas.
 
-A rede é modelada como um **grafo**:
+No relatório, componentes de alcance são apresentados como coberturas de BFS seguindo a direção das arestas; em grafo direcionado, esse número não é o número de componentes fortemente conexas. A detecção de ciclo usa DFS com cores branco/cinza/preto. Um par de arestas recíprocas é um ciclo direcionado de comprimento 2.
 
-- Cada cidade é um vértice, guardado em um vetor de nomes.
-- Cada estrada é uma aresta direcionada com uma distância em quilômetros.
-- As arestas de cada cidade são armazenadas em uma lista de adjacência encadeada. Assim, a busca de rotas percorre somente as estradas que saem da cidade atual.
+## Arquivos de dados
 
-As estruturas `RedeDeCidades` e `Estrada` representam, respectivamente, o grafo e cada item da lista de adjacência. A memória das estradas é liberada ao carregar outra rede e ao encerrar o programa.
-
-### Busca da menor rota
-
-O cálculo usa o algoritmo de **Dijkstra**, adequado às distâncias positivas usadas pelo programa:
-
-1. Define a distância da origem como zero e a das demais cidades como infinita.
-2. Mantém as cidades a visitar em uma fila de prioridade implementada como heap mínima.
-3. Retira a cidade com a menor distância acumulada e examina suas estradas de saída.
-4. Atualiza a melhor distância e a cidade anterior sempre que encontra um caminho mais curto.
-5. Reconstrói o trajeto a partir das cidades anteriores e exibe a rota e seus custos.
-
-Se não houver caminho na direção solicitada, o programa informa que a rota não existe. Por serem direcionadas, as estradas podem permitir uma viagem de A para B sem permitir o retorno de B para A.
-
-### Persistência dos dados
-
-O programa salva e carrega os dados em texto simples. Cada cidade deve ser registrada antes das estradas que a referenciam. O formato tem dois tipos de linha:
+Formato texto separado por ponto e vírgula:
 
 ```text
 C;NomeDaCidade
-E;CidadeDeOrigem;CidadeDeDestino;DistanciaEmQuilometros
+E;CidadeDeOrigem;CidadeDeDestino;Distancia
 ```
 
-Exemplo de `rotas.txt`:
+Cadastre as cidades antes das arestas que as usam. Cada linha `E` representa um único sentido; para mão dupla, grave uma linha em cada sentido. A distância deve ser numérica, finita e maior que zero. Linhas iniciadas por `#` são comentários ignorados. Linhas inválidas, cidades inexistentes, auto-laços e distâncias inválidas não são carregados. Campos extras em linhas `C` são aceitos para manter compatibilidade com o `rotas.txt` original (que inclui coordenadas); ao salvar, o programa grava somente o nome.
 
-```text
-C;Fortaleza
-C;Caucaia
-C;Maracanaú
-E;Fortaleza;Caucaia;20.5
-E;Caucaia;Fortaleza;20.5
-E;Fortaleza;Maracanaú;25
-```
+## Arquivos de teste
 
-As duas linhas entre Fortaleza e Caucaia representam uma estrada de mão dupla. Já a linha de Fortaleza para Maracanaú representa apenas o sentido indicado.
+- `teste_grafo.txt`: oito vértices, um componente principal com ramos para diferenciar BFS/DFS, Quixadá isolada e um componente separado Iguatu -> Juazeiro.
+- `teste_limites.txt`: contém uma cidade isolada, uma parte desconexa e arestas inválidas (cidade inexistente, distância zero e distância não numérica).
+- `teste_vazio.txt`: contém somente um comentário, ignorado pelo carregador, e representa o grafo vazio.
+- `teste_vertice_unico.txt`: contém apenas uma cidade isolada.
 
-### Utilizar o `rotas.txt` deste repositório
-
-O arquivo `rotas.txt` incluído no projeto já contém cidades e estradas de exemplo. Para usá-lo:
-
-1. Deixe `rotas.txt` na pasta de onde o programa será executado. Ao iniciar, o programa carrega esse arquivo automaticamente se encontrá-lo.
-2. Para carregar outro arquivo durante a execução, escolha a opção `6` e informe o nome ou caminho do arquivo. Pressione Enter para carregar `rotas.txt` da pasta atual. Essa operação substitui a rede que está na memória.
-3. Para guardar alterações, escolha a opção `5` e pressione Enter para salvar em `rotas.txt`, ou informe outro nome para salvar em um arquivo separado.
-
-Também é possível editar `rotas.txt` em um editor de texto simples. Mantenha as linhas `C` antes das linhas `E`, pois as estradas referenciam cidades já cadastradas. Separe os campos por ponto e vírgula e use ponto como separador decimal nas distâncias. Cada linha `E` representa um sentido; para uma estrada de mão dupla, inclua uma linha para cada direção.
-
-No arquivo de exemplo, as linhas de cidade têm campos extras de coordenadas, por exemplo `C;Acopiara;0.3800;0.5000`. A versão atual do programa usa somente o nome da cidade (o segundo campo); não usa as coordenadas no cálculo de rotas. Ao salvar a rede pela opção `5`, o programa reescreve o arquivo no formato simples `C;NomeDaCidade`, removendo esses campos extras. Faça uma cópia antes de salvar caso queira preservar as coordenadas originais.
-
-Ao salvar, o programa grava primeiro as cidades e depois cada estrada direcionada. O carregador ignora linhas vazias e informa quantas linhas inválidas foram ignoradas. Carregar um arquivo limpa a rede atual antes de preenchê-la.
-
-## Arquivos do repositório
-
-- `.c`: código-fonte do programa.
-- `README.md`: instruções de uso e documentação.
-- `LICENSE`: licença do projeto.
+O arquivo `RELATORIO.md` documenta as decisões, os resultados observados e os pontos de defesa oral.

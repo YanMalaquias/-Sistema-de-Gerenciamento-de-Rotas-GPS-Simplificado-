@@ -1,0 +1,13 @@
+C;Fortaleza
+C;Pacajus
+C;Aracati
+C;Sobral
+C;Canindé
+C;Quixadá
+C;Iguatu
+C;Juazeiro
+E;Fortaleza;Pacajus;52
+E;Fortaleza;Aracati;147
+E;Pacajus;Sobral;115
+E;Aracati;Canindé;63
+E;Iguatu;Juazeiro;45

@@ -1,0 +1,11 @@
+# Para o grafo vazio, carregue teste_vazio.txt; para apenas um vértice, teste_vertice_unico.txt.
+# Os registros ativos abaixo exercitam vertices isolados e componentes desconexas.
+C;Unica
+C;Origem
+C;Destino
+C;Isolada
+E;Origem;Destino;5
+# As linhas seguintes devem ser rejeitadas e contabilizadas como invalidas.
+E;Origem;Fantasma;8
+E;Destino;Isolada;0
+E;Destino;Origem;nao-numero

@@ -165,6 +165,28 @@ Também foram carregados `teste_vazio.txt` e `teste_vertice_unico.txt`: o primei
 - O `rotas.txt` existente carregou normalmente. O relatório detectou ciclo no grafo, pois suas estradas bidirecionais correspondem a pares de arestas recíprocas.
 - Na comparação do teste: V=8, E=5, densidade 8,9%; BFS por lista e por matriz produziram a mesma ordem. A estimativa foi matriz ativa 512 bytes e lista 184 bytes.
 
+### Remoção de vértices e arestas
+
+A opção 14 remove uma aresta em um sentido usando um ponteiro para o elo da lista encadeada, libera o nó e zera a célula correspondente da matriz. A remoção custa O(grau de saída da origem) na lista; a célula da matriz é atualizada em O(1). Quando se solicita remover os dois sentidos e a aresta inversa não existe, somente a aresta pedida é removida e o programa avisa.
+
+A opção 15 conta as arestas incidentes, pede confirmação e remove o vértice. As listas de saída e entrada são liberadas/removidas, os vetores de nomes e cabeçalhos de listas são deslocados, e os destinos maiores que o índice removido são decrementados. O deslocamento é necessário porque a rede identifica vértices por índices contíguos; sem ele, arestas apontariam para cidades erradas após a renumeração. Como todos os índices maiores diminuem igualmente e o destino removido já foi retirado, a ordem crescente das listas permanece. A matriz é zerada e reconstruída das listas para manter as duas representações sincronizadas. O custo é O(V+E) para limpar e ajustar as listas, mais O(V²) para reconstruir a matriz.
+
+Saída real do teste de remoção, carregando `teste_grafo.txt` e removendo Fortaleza -> Pacajus em um sentido:
+
+```text
+Cidade de origem (nome ou número): Cidade de destino (nome ou número): Remover também o sentido inverso? (s/n): Estrada removida: Fortaleza -> Pacajus
+Cidade a remover (nome ou número): Serão apagadas 2 estrada(s) que saem da cidade ou chegam nela.
+Confirma a remoção da cidade? (s/n): Cidade 'Aracati' removida junto com 2 estrada(s).
+As cidades seguintes foram renumeradas, quando aplicável:
+   1. Fortaleza
+   2. Pacajus
+   3. Sobral
+   4. Canindé
+   5. Quixadá
+   6. Iguatu
+   7. Juazeiro
+```
+
 ## 7. Conclusão
 
 O projeto mantém simultaneamente as duas representações, permitindo observar a troca entre acesso direto da matriz e economia de espaço da lista. As buscas mostram como a estrutura auxiliar e a estratégia de exploração influenciam ordem e níveis. A validação dos casos vazio, isolado, desconexo, inválidos e das arestas recíprocas reforça o comportamento do sistema, enquanto Dijkstra preserva o cálculo de rota ponderada existente.

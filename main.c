@@ -1306,6 +1306,8 @@ static void exibir_menu_principal(void) {
     printf("11. Carregar dados de arquivo\n");
     printf("12. Listar cidades e estradas\n");
     printf("13. Comparar caminho BFS x DFS\n");
+    printf("14. Remover aresta (estrada)\n");
+    printf("15. Remover vértice (cidade)\n");
     printf("0. Sair\n");
     printf("==============================================\n");
 }
@@ -1411,6 +1413,257 @@ static void executar_cadastro_de_estrada(RedeDeCidades *rede) {
     printf("Estrada cadastrada: %s %s %s (%.1f km)\n", rede->nomes_das_cidades[indice_da_cidade_de_origem],
            estrada_de_mao_dupla ? "<->" : "->", rede->nomes_das_cidades[indice_da_cidade_de_destino],
            distancia_em_quilometros);
+}
+
+/*
+ * solicitar_confirmacao
+ * O que faz: Solicita uma resposta s/n e repete a pergunta até receber uma resposta válida.
+ * Parâmetros: mensagem é o texto exibido ao usuário.
+ * Retorno: 1 para sim, 0 para não ou -1 se a entrada terminar.
+ * Complexidade: depende do número de respostas inválidas digitadas.
+ */
+static int solicitar_confirmacao(const char *mensagem) {
+    char resposta[16];
+    while (1) {
+        if (!ler_texto_do_teclado(mensagem, resposta, sizeof resposta)) {
+            return -1;
+        }
+        remover_espacos_das_pontas(resposta);
+        if (strlen(resposta) == 1) {
+            resposta[0] = (char)tolower((unsigned char)resposta[0]);
+            if (resposta[0] == 's') {
+                return 1;
+            }
+            if (resposta[0] == 'n') {
+                return 0;
+            }
+        }
+        printf("Resposta inválida. Digite 's' para sim ou 'n' para não.\n");
+    }
+}
+
+/*
+ * remover_estrada_em_um_sentido
+ * O que faz: Remove da lista uma estrada direcionada e zera sua célula da matriz.
+ * Parâmetros: rede é o grafo; indice_da_cidade_de_origem e indice_da_cidade_de_destino identificam a aresta.
+ * Retorno: 1 se a estrada foi removida, ou 0 se não existia.
+ * Complexidade: O(grau de saída da origem) na lista e O(1) na matriz.
+ */
+static int remover_estrada_em_um_sentido(RedeDeCidades *rede, int indice_da_cidade_de_origem,
+                                         int indice_da_cidade_de_destino) {
+    Estrada **ponteiro_para_estrada = &rede->lista_de_adjacencia[indice_da_cidade_de_origem];
+    while (*ponteiro_para_estrada != NULL &&
+           (*ponteiro_para_estrada)->indice_da_cidade_de_destino != indice_da_cidade_de_destino) {
+        ponteiro_para_estrada = &(*ponteiro_para_estrada)->proxima_estrada;
+    }
+    if (*ponteiro_para_estrada == NULL) {
+        return 0;
+    }
+
+    Estrada *estrada_a_remover = *ponteiro_para_estrada;
+    *ponteiro_para_estrada = estrada_a_remover->proxima_estrada;
+    free(estrada_a_remover);
+    rede->matriz_de_adjacencia[indice_da_cidade_de_origem][indice_da_cidade_de_destino] = 0.0;
+    return 1;
+}
+
+/*
+ * remover_cidade_da_rede
+ * O que faz: Remove um vértice, libera suas arestas, ajusta índices e reconstrói a matriz.
+ * Parâmetros: rede é o grafo modificado; indice_da_cidade é o vértice removido.
+ * Retorno: nenhum.
+ * Complexidade: O(V+E) para limpar e ajustar as listas, mais O(V²) para reconstruir a matriz.
+ */
+static void remover_cidade_da_rede(RedeDeCidades *rede, int indice_da_cidade) {
+    int quantidade_de_cidades_original = rede->quantidade_de_cidades;
+
+    /* 1. Libera todos os nós das estradas que saem do vértice removido. */
+    Estrada *estrada_atual = rede->lista_de_adjacencia[indice_da_cidade];
+    while (estrada_atual != NULL) {
+        Estrada *proxima_estrada = estrada_atual->proxima_estrada;
+        free(estrada_atual);
+        estrada_atual = proxima_estrada;
+    }
+    rede->lista_de_adjacencia[indice_da_cidade] = NULL;
+
+    /* 2. Remove das demais listas as estradas que chegam ao vértice. */
+    for (int origem = 0; origem < quantidade_de_cidades_original; origem++) {
+        if (origem != indice_da_cidade) {
+            while (remover_estrada_em_um_sentido(rede, origem, indice_da_cidade)) {
+                /* Continua até não haver outra aresta para o vértice removido. */
+            }
+        }
+    }
+
+    /* 3. Desloca os nomes e os cabeçalhos das listas para preencher a posição removida. */
+    for (int cidade = indice_da_cidade; cidade < quantidade_de_cidades_original - 1; cidade++) {
+        memmove(rede->nomes_das_cidades[cidade], rede->nomes_das_cidades[cidade + 1],
+                TAMANHO_MAXIMO_DO_NOME);
+        rede->lista_de_adjacencia[cidade] = rede->lista_de_adjacencia[cidade + 1];
+    }
+
+    /* 4. Ajusta destinos e preserva a ordem crescente, pois todos os índices maiores diminuem igualmente. */
+    for (int origem = 0; origem < quantidade_de_cidades_original - 1; origem++) {
+        for (Estrada *estrada = rede->lista_de_adjacencia[origem];
+             estrada != NULL; estrada = estrada->proxima_estrada) {
+            if (estrada->indice_da_cidade_de_destino > indice_da_cidade) {
+                estrada->indice_da_cidade_de_destino--;
+            }
+        }
+    }
+
+    /* 5. Reconstrói toda a matriz a partir das listas já ajustadas. */
+    for (int origem = 0; origem < MAXIMO_DE_CIDADES; origem++) {
+        for (int destino = 0; destino < MAXIMO_DE_CIDADES; destino++) {
+            rede->matriz_de_adjacencia[origem][destino] = 0.0;
+        }
+    }
+    int quantidade_de_cidades_resultante = quantidade_de_cidades_original - 1;
+    for (int origem = 0; origem < quantidade_de_cidades_resultante; origem++) {
+        for (Estrada *estrada = rede->lista_de_adjacencia[origem];
+             estrada != NULL; estrada = estrada->proxima_estrada) {
+            rede->matriz_de_adjacencia[origem][estrada->indice_da_cidade_de_destino] =
+                estrada->distancia_em_quilometros;
+        }
+    }
+
+    /* 6. Atualiza o tamanho ativo e limpa a última posição agora fora da rede. */
+    rede->quantidade_de_cidades = quantidade_de_cidades_resultante;
+    rede->lista_de_adjacencia[rede->quantidade_de_cidades] = NULL;
+    rede->nomes_das_cidades[rede->quantidade_de_cidades][0] = '\0';
+}
+
+/*
+ * executar_remocao_de_estrada
+ * O que faz: Valida origem/destino, pergunta sobre o sentido inverso e remove as arestas escolhidas.
+ * Parâmetros: rede é o grafo modificado.
+ * Retorno: nenhum.
+ * Complexidade: O(grau de saída da origem) por sentido removido.
+ */
+static void executar_remocao_de_estrada(RedeDeCidades *rede) {
+    if (rede->quantidade_de_cidades < 2) {
+        printf("Cadastre pelo menos duas cidades antes de remover uma estrada.\n");
+        return;
+    }
+    printf("\nCidades disponíveis:\n");
+    exibir_cidades_numeradas(rede);
+
+    char texto_da_origem[TAMANHO_MAXIMO_DO_NOME];
+    char texto_do_destino[TAMANHO_MAXIMO_DO_NOME];
+    if (!ler_texto_do_teclado("Cidade de origem (nome ou número): ", texto_da_origem,
+                              sizeof texto_da_origem) ||
+        !ler_texto_do_teclado("Cidade de destino (nome ou número): ", texto_do_destino,
+                              sizeof texto_do_destino)) {
+        return;
+    }
+    remover_espacos_das_pontas(texto_da_origem);
+    remover_espacos_das_pontas(texto_do_destino);
+    int origem = localizar_cidade_digitada(rede, texto_da_origem);
+    int destino = localizar_cidade_digitada(rede, texto_do_destino);
+    if (origem < 0 || destino < 0) {
+        printf("Cidade de origem ou destino inexistente.\n");
+        return;
+    }
+    if (origem == destino) {
+        printf("A origem e o destino devem ser cidades diferentes.\n");
+        return;
+    }
+    if (rede->matriz_de_adjacencia[origem][destino] <= 0.0) {
+        printf("Não existe estrada de %s para %s.\n",
+               rede->nomes_das_cidades[origem], rede->nomes_das_cidades[destino]);
+        return;
+    }
+
+    int remover_sentido_inverso = solicitar_confirmacao(
+        "Remover também o sentido inverso? (s/n): ");
+    if (remover_sentido_inverso < 0) {
+        return;
+    }
+    int sentido_inverso_existia = rede->matriz_de_adjacencia[destino][origem] > 0.0;
+    char nome_da_origem[TAMANHO_MAXIMO_DO_NOME];
+    char nome_do_destino[TAMANHO_MAXIMO_DO_NOME];
+    strcpy(nome_da_origem, rede->nomes_das_cidades[origem]);
+    strcpy(nome_do_destino, rede->nomes_das_cidades[destino]);
+
+    if (!remover_estrada_em_um_sentido(rede, origem, destino)) {
+        printf("Não existe estrada de %s para %s.\n", nome_da_origem, nome_do_destino);
+        return;
+    }
+    int removeu_os_dois_sentidos = 0;
+    if (remover_sentido_inverso && sentido_inverso_existia) {
+        removeu_os_dois_sentidos = remover_estrada_em_um_sentido(rede, destino, origem);
+    } else if (remover_sentido_inverso) {
+        printf("Aviso: não existia estrada no sentido inverso; somente o sentido solicitado foi removido.\n");
+    }
+
+    printf("Estrada removida: %s %s %s\n", nome_da_origem,
+           removeu_os_dois_sentidos ? "<->" : "->", nome_do_destino);
+}
+
+/*
+ * executar_remocao_de_cidade
+ * O que faz: Confirma e remove uma cidade e suas estradas, informa a contagem e exibe a renumeração.
+ * Parâmetros: rede é o grafo modificado.
+ * Retorno: nenhum.
+ * Complexidade: O(V+E) para contar estradas incidentes, além da remoção do vértice.
+ */
+static void executar_remocao_de_cidade(RedeDeCidades *rede) {
+    if (rede->quantidade_de_cidades == 0) {
+        printf("Grafo vazio: não há cidades para remover.\n");
+        return;
+    }
+    printf("\nCidades disponíveis:\n");
+    exibir_cidades_numeradas(rede);
+
+    char texto_da_cidade[TAMANHO_MAXIMO_DO_NOME];
+    if (!ler_texto_do_teclado("Cidade a remover (nome ou número): ", texto_da_cidade,
+                              sizeof texto_da_cidade)) {
+        return;
+    }
+    remover_espacos_das_pontas(texto_da_cidade);
+    int indice_da_cidade = localizar_cidade_digitada(rede, texto_da_cidade);
+    if (indice_da_cidade < 0) {
+        printf("Cidade inexistente ou inválida.\n");
+        return;
+    }
+
+    int quantidade_de_estradas_removidas = 0;
+    for (Estrada *estrada = rede->lista_de_adjacencia[indice_da_cidade];
+         estrada != NULL; estrada = estrada->proxima_estrada) {
+        quantidade_de_estradas_removidas++;
+    }
+    for (int origem = 0; origem < rede->quantidade_de_cidades; origem++) {
+        if (origem != indice_da_cidade) {
+            for (Estrada *estrada = rede->lista_de_adjacencia[origem];
+                 estrada != NULL; estrada = estrada->proxima_estrada) {
+                if (estrada->indice_da_cidade_de_destino == indice_da_cidade) {
+                    quantidade_de_estradas_removidas++;
+                }
+            }
+        }
+    }
+
+    printf("Serão apagadas %d estrada(s) que saem da cidade ou chegam nela.\n",
+           quantidade_de_estradas_removidas);
+    int confirmar_remocao = solicitar_confirmacao("Confirma a remoção da cidade? (s/n): ");
+    if (confirmar_remocao <= 0) {
+        if (confirmar_remocao == 0) {
+            printf("Remoção cancelada; a rede não foi alterada.\n");
+        }
+        return;
+    }
+
+    char nome_da_cidade_removida[TAMANHO_MAXIMO_DO_NOME];
+    strcpy(nome_da_cidade_removida, rede->nomes_das_cidades[indice_da_cidade]);
+    remover_cidade_da_rede(rede, indice_da_cidade);
+    printf("Cidade '%s' removida junto com %d estrada(s).\n",
+           nome_da_cidade_removida, quantidade_de_estradas_removidas);
+    printf("As cidades seguintes foram renumeradas, quando aplicável:\n");
+    if (rede->quantidade_de_cidades == 0) {
+        printf("Nenhuma cidade cadastrada.\n");
+    } else {
+        exibir_cidades_numeradas(rede);
+    }
 }
 
 /*
@@ -1667,6 +1920,8 @@ int main(void) {
             case 11: executar_carregamento_de_arquivo(&rede_de_cidades); break;
             case 12: executar_listagem_da_rede(&rede_de_cidades); break;
             case 13: executar_comparacao_de_caminhos(&rede_de_cidades); break;
+            case 14: executar_remocao_de_estrada(&rede_de_cidades); break;
+            case 15: executar_remocao_de_cidade(&rede_de_cidades); break;
             case 0: printf("Encerrando o programa. Até logo!\n"); break;
             default: printf("Opção inválida. Tente novamente.\n");
         }

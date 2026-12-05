@@ -69,6 +69,8 @@ Na inicialização, o programa carrega `rotas.txt` automaticamente quando esse a
 | 11 | Carregar um arquivo, substituindo a rede atual; linhas inválidas são ignoradas e contabilizadas. |
 | 12 | Manter a listagem tradicional de cidades e estradas. |
 | 13 | Comparar caminho BFS x DFS entre uma origem e um destino, mostrando o número de arestas e explicando a diferença. |
+| 14 | Remover uma estrada direcionada. Escolha origem/destino por nome ou número; cidade inexistente, origem igual ao destino ou sentido sem estrada são recusados. Pode remover também a volta; se ela não existir, remove somente o sentido pedido e avisa. |
+| 15 | Remover uma cidade existente e suas estradas incidentes após confirmação. Mostra quantas estradas serão apagadas, permite cancelar com `n` e informa a renumeração dos vértices seguintes. |
 | 0 | Encerrar e liberar a memória das arestas. |
 
 O limite é de 100 cidades. A ordem das vizinhas nas buscas é crescente pelo número da cidade (índice de cadastro), tanto na lista quanto na matriz. Uma estrada de mão dupla é armazenada como duas arestas direcionadas.

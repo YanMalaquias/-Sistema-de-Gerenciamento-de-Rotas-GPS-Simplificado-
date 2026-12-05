@@ -1,0 +1,12 @@
+C;Fortaleza
+C;Pacajus
+C;Canindé
+C;Quixadá
+C;Aracati
+C;Russas
+E;Fortaleza;Pacajus;52
+E;Fortaleza;Aracati;147
+E;Pacajus;Canindé;80
+E;Canindé;Quixadá;100
+E;Quixadá;Russas;90
+E;Aracati;Russas;70

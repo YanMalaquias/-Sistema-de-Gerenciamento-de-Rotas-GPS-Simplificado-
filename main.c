@@ -78,7 +78,13 @@ typedef struct {
  *  FUNÇÕES AUXILIARES DE TEXTO E ENTRADA
  * ===================================================================== */
 
-/* Mostra a mensagem e lê uma linha. Retorna 0 se a entrada acabou (EOF). */
+/*
+ * ler_texto_do_teclado
+ * O que faz: Mostra uma mensagem e lê uma linha do teclado, removendo a quebra de linha.
+ * Parâmetros: mensagem é o texto do prompt; texto_lido recebe a entrada; tamanho_do_texto é a capacidade do buffer.
+ * Retorno: 1 se leu uma linha ou 0 se a entrada terminou.
+ * Complexidade: O(n), em que n é o tamanho da linha lida.
+ */
 static int ler_texto_do_teclado(const char *mensagem, char *texto_lido, int tamanho_do_texto) {
     printf("%s", mensagem);
     if (fgets(texto_lido, tamanho_do_texto, stdin) == NULL) {
@@ -89,6 +95,13 @@ static int ler_texto_do_teclado(const char *mensagem, char *texto_lido, int tama
     return 1;
 }
 
+/*
+ * remover_espacos_das_pontas
+ * O que faz: Remove espaços em branco do começo e do fim de um texto.
+ * Parâmetros: texto é a string que será modificada no próprio buffer.
+ * Retorno: nenhum.
+ * Complexidade: O(n), em que n é o tamanho do texto.
+ */
 static void remover_espacos_das_pontas(char *texto) {
     char *inicio_do_texto = texto;
     while (*inicio_do_texto != '\0' && isspace((unsigned char)*inicio_do_texto)) {
@@ -103,8 +116,13 @@ static void remover_espacos_das_pontas(char *texto) {
     }
 }
 
-/* Lê um número real positivo; aceita vírgula ou ponto como separador decimal.
- * Retorna 1 se o número for válido (maior que zero), senão 0. */
+/*
+ * ler_numero_positivo_do_teclado
+ * O que faz: Lê e valida um número real positivo, aceitando vírgula ou ponto decimal.
+ * Parâmetros: mensagem é o prompt; numero_lido recebe o valor convertido quando válido.
+ * Retorno: 1 se o número for válido, ou 0 caso contrário.
+ * Complexidade: O(n), em que n é o tamanho da entrada.
+ */
 static int ler_numero_positivo_do_teclado(const char *mensagem, double *numero_lido) {
     char texto_digitado[64];
     ler_texto_do_teclado(mensagem, texto_digitado, sizeof texto_digitado);
@@ -123,6 +141,13 @@ static int ler_numero_positivo_do_teclado(const char *mensagem, double *numero_l
     return 1;
 }
 
+/*
+ * textos_sao_iguais_ignorando_maiusculas
+ * O que faz: Compara duas strings sem diferenciar letras maiúsculas de minúsculas.
+ * Parâmetros: primeiro_texto e segundo_texto são as strings a comparar.
+ * Retorno: 1 se forem iguais ignorando caixa, ou 0 caso contrário.
+ * Complexidade: O(n), em que n é o tamanho das strings.
+ */
 static int textos_sao_iguais_ignorando_maiusculas(const char *primeiro_texto, const char *segundo_texto) {
     while (*primeiro_texto != '\0' && *segundo_texto != '\0') {
         if (tolower((unsigned char)*primeiro_texto) != tolower((unsigned char)*segundo_texto)) {
@@ -138,6 +163,13 @@ static int textos_sao_iguais_ignorando_maiusculas(const char *primeiro_texto, co
  *  OPERAÇÕES SOBRE O GRAFO
  * ===================================================================== */
 
+/*
+ * inicializar_rede_de_cidades
+ * O que faz: Inicializa a quantidade de cidades, as listas e a matriz de adjacência.
+ * Parâmetros: rede é a estrutura que será inicializada.
+ * Retorno: nenhum.
+ * Complexidade: O(MAXIMO_DE_CIDADES²), devido à limpeza da matriz.
+ */
 static void inicializar_rede_de_cidades(RedeDeCidades *rede) {
     rede->quantidade_de_cidades = 0;
     for (int indice_da_cidade = 0; indice_da_cidade < MAXIMO_DE_CIDADES; indice_da_cidade++) {
@@ -148,6 +180,13 @@ static void inicializar_rede_de_cidades(RedeDeCidades *rede) {
     }
 }
 
+/*
+ * liberar_estradas_e_esvaziar_rede
+ * O que faz: Libera os nós das listas, zera a matriz e remove todas as cidades da rede.
+ * Parâmetros: rede é a estrutura que será esvaziada.
+ * Retorno: nenhum.
+ * Complexidade: O(V²+E), incluindo a limpeza da matriz e a liberação das arestas.
+ */
 static void liberar_estradas_e_esvaziar_rede(RedeDeCidades *rede) {
     for (int indice_da_cidade = 0; indice_da_cidade < rede->quantidade_de_cidades; indice_da_cidade++) {
         Estrada *estrada_atual = rede->lista_de_adjacencia[indice_da_cidade];
@@ -166,7 +205,13 @@ static void liberar_estradas_e_esvaziar_rede(RedeDeCidades *rede) {
     rede->quantidade_de_cidades = 0;
 }
 
-/* Retorna o índice da cidade com esse nome, ou -1 se não existir */
+/*
+ * buscar_indice_da_cidade_pelo_nome
+ * O que faz: Procura uma cidade pelo nome sem diferenciar maiúsculas de minúsculas.
+ * Parâmetros: rede contém as cidades; nome_da_cidade é o nome procurado.
+ * Retorno: índice da cidade, ou -1 se não existir.
+ * Complexidade: O(V * N), onde N é o tamanho do nome.
+ */
 static int buscar_indice_da_cidade_pelo_nome(const RedeDeCidades *rede, const char *nome_da_cidade) {
     for (int indice_da_cidade = 0; indice_da_cidade < rede->quantidade_de_cidades; indice_da_cidade++) {
         if (textos_sao_iguais_ignorando_maiusculas(rede->nomes_das_cidades[indice_da_cidade], nome_da_cidade)) {
@@ -176,7 +221,13 @@ static int buscar_indice_da_cidade_pelo_nome(const RedeDeCidades *rede, const ch
     return -1;
 }
 
-/* Aceita o nome da cidade ou o número mostrado na listagem (1, 2, 3...) */
+/*
+ * localizar_cidade_digitada
+ * O que faz: Localiza uma cidade usando seu nome ou o número mostrado no menu.
+ * Parâmetros: rede contém as cidades; texto_digitado é o nome ou número informado.
+ * Retorno: índice da cidade, ou -1 se a entrada não identificar uma cidade.
+ * Complexidade: O(V * N), onde N é o tamanho máximo comparado dos nomes.
+ */
 static int localizar_cidade_digitada(const RedeDeCidades *rede, const char *texto_digitado) {
     int indice_encontrado = buscar_indice_da_cidade_pelo_nome(rede, texto_digitado);
     if (indice_encontrado != -1) {
@@ -197,7 +248,13 @@ static int localizar_cidade_digitada(const RedeDeCidades *rede, const char *text
     return -1;
 }
 
-/* Retorna o índice da nova cidade ou um dos códigos negativos de erro */
+/*
+ * cadastrar_cidade_na_rede
+ * O que faz: Valida e adiciona uma cidade, inicializando sua linha e coluna na matriz.
+ * Parâmetros: rede é a rede alterada; nome_da_cidade é o nome a cadastrar.
+ * Retorno: índice da cidade criada ou um código negativo de erro.
+ * Complexidade: O(V * N), devido à verificação de nome duplicado.
+ */
 static int cadastrar_cidade_na_rede(RedeDeCidades *rede, const char *nome_da_cidade) {
     if (nome_da_cidade[0] == '\0' || strchr(nome_da_cidade, ';') != NULL) {
         return CIDADE_COM_NOME_INVALIDO;
@@ -220,9 +277,16 @@ static int cadastrar_cidade_na_rede(RedeDeCidades *rede, const char *nome_da_cid
     return indice_da_nova_cidade;
 }
 
-/* Cria (ou atualiza) a estrada que vai da cidade de origem até a de destino */
+/*
+ * cadastrar_estrada_em_um_sentido
+ * O que faz: Cria ou atualiza uma estrada direcionada e mantém a matriz sincronizada.
+ * Parâmetros: rede é o grafo; os índices indicam origem e destino; distancia_em_quilometros é o peso positivo.
+ * Retorno: nenhum.
+ * Complexidade: O(grau de saída da origem), pela procura de duplicatas e posição ordenada.
+ */
 static void cadastrar_estrada_em_um_sentido(RedeDeCidades *rede, int indice_da_cidade_de_origem,
                                             int indice_da_cidade_de_destino, double distancia_em_quilometros) {
+    /* Procura uma estrada existente para atualizar a distância sem duplicar o destino. */
     for (Estrada *estrada_atual = rede->lista_de_adjacencia[indice_da_cidade_de_origem];
          estrada_atual != NULL; estrada_atual = estrada_atual->proxima_estrada) {
         if (estrada_atual->indice_da_cidade_de_destino == indice_da_cidade_de_destino) {
@@ -232,6 +296,7 @@ static void cadastrar_estrada_em_um_sentido(RedeDeCidades *rede, int indice_da_c
             return;
         }
     }
+    /* Encontra a posição ordenada pelo índice do destino antes de alocar o novo nó. */
     Estrada **posicao_de_insercao = &rede->lista_de_adjacencia[indice_da_cidade_de_origem];
     while (*posicao_de_insercao != NULL &&
            (*posicao_de_insercao)->indice_da_cidade_de_destino < indice_da_cidade_de_destino) {
@@ -251,7 +316,13 @@ static void cadastrar_estrada_em_um_sentido(RedeDeCidades *rede, int indice_da_c
         distancia_em_quilometros;
 }
 
-/* Distância da estrada de origem até destino, ou ESTRADA_INEXISTENTE */
+/*
+ * obter_distancia_da_estrada
+ * O que faz: Procura a distância de uma estrada na lista de saída da origem.
+ * Parâmetros: rede contém o grafo; os dois índices indicam origem e destino.
+ * Retorno: distância da aresta ou ESTRADA_INEXISTENTE se ela não existir.
+ * Complexidade: O(grau de saída da origem).
+ */
 static double obter_distancia_da_estrada(const RedeDeCidades *rede, int indice_da_cidade_de_origem,
                                          int indice_da_cidade_de_destino) {
     for (const Estrada *estrada_atual = rede->lista_de_adjacencia[indice_da_cidade_de_origem];
@@ -267,8 +338,22 @@ static double obter_distancia_da_estrada(const RedeDeCidades *rede, int indice_d
  *  EXIBIÇÃO DAS REPRESENTAÇÕES DO GRAFO
  * ===================================================================== */
 
+/*
+ * exibir_cidades_numeradas
+ * O que faz: Declara a rotina que mostra as cidades com seus números.
+ * Parâmetros: rede contém os vértices a exibir.
+ * Retorno: nenhum.
+ * Complexidade: O(V), pela passagem sobre as cidades.
+ */
 static void exibir_cidades_numeradas(const RedeDeCidades *rede);
 
+/*
+ * exibir_matriz_de_adjacencia
+ * O que faz: Exibe as distâncias da matriz e a legenda dos índices das cidades.
+ * Parâmetros: rede é o grafo consultado.
+ * Retorno: nenhum.
+ * Complexidade: O(V²), para percorrer as células exibidas.
+ */
 static void exibir_matriz_de_adjacencia(const RedeDeCidades *rede) {
     if (rede->quantidade_de_cidades == 0) {
         printf("Grafo vazio: não há matriz para exibir.\n");
@@ -297,6 +382,13 @@ static void exibir_matriz_de_adjacencia(const RedeDeCidades *rede) {
     exibir_cidades_numeradas(rede);
 }
 
+/*
+ * exibir_lista_de_adjacencia
+ * O que faz: Exibe cada cidade e suas estradas de saída, incluindo cidades sem conexões.
+ * Parâmetros: rede é o grafo consultado.
+ * Retorno: nenhum.
+ * Complexidade: O(V+E).
+ */
 static void exibir_lista_de_adjacencia(const RedeDeCidades *rede) {
     if (rede->quantidade_de_cidades == 0) {
         printf("Grafo vazio: não há lista para exibir.\n");
@@ -325,6 +417,13 @@ static void exibir_lista_de_adjacencia(const RedeDeCidades *rede) {
  *  BUSCAS EM LARGURA E PROFUNDIDADE
  * ===================================================================== */
 
+/*
+ * solicitar_vertice_inicial
+ * O que faz: Solicita um vértice inicial pelo nome ou número e valida a entrada.
+ * Parâmetros: rede contém os vértices disponíveis.
+ * Retorno: índice do vértice ou -1 se o grafo/entrada for inválido.
+ * Complexidade: O(V * N), incluindo a exibição e a busca do vértice.
+ */
 static int solicitar_vertice_inicial(const RedeDeCidades *rede) {
     if (rede->quantidade_de_cidades == 0) {
         printf("Grafo vazio: cadastre ou carregue cidades antes da busca.\n");
@@ -345,6 +444,13 @@ static int solicitar_vertice_inicial(const RedeDeCidades *rede) {
     return indice_do_vertice;
 }
 
+/*
+ * vertice_tem_conexoes
+ * O que faz: Verifica se o vértice possui aresta de entrada ou de saída.
+ * Parâmetros: rede é o grafo; vertice é o índice consultado.
+ * Retorno: 1 se houver conexão, ou 0 se for isolado.
+ * Complexidade: O(V).
+ */
 static int vertice_tem_conexoes(const RedeDeCidades *rede, int vertice) {
     if (rede->lista_de_adjacencia[vertice] != NULL) {
         return 1;
@@ -357,6 +463,13 @@ static int vertice_tem_conexoes(const RedeDeCidades *rede, int vertice) {
     return 0;
 }
 
+/*
+ * exibir_vertices_nao_alcancados
+ * O que faz: Lista os vértices que a busca não alcançou, ou informa que alcançou todos.
+ * Parâmetros: rede contém os nomes; visitado indica quais vértices foram alcançados.
+ * Retorno: nenhum.
+ * Complexidade: O(V).
+ */
 static void exibir_vertices_nao_alcancados(const RedeDeCidades *rede, const int *visitado) {
     int encontrou_nao_alcancados = 0;
     for (int vertice = 0; vertice < rede->quantidade_de_cidades; vertice++) {
@@ -378,23 +491,26 @@ static void exibir_vertices_nao_alcancados(const RedeDeCidades *rede, const int 
 }
 
 /*
- * BFS: fila circular manual. A lista mantém os destinos em ordem crescente
- * do número da cidade, a mesma ordem usada ao percorrer colunas da matriz.
- * Lista: O(V+E); matriz: O(V²).
+ * calcular_caminhos_bfs
+ * O que faz: Percorre a rede em largura e registra visita, nível, pai e ordem.
+ * Parâmetros: rede é o grafo; inicial é a origem; usar_matriz seleciona a representação; os vetores recebem os resultados.
+ * Retorno: quantidade de vértices visitados.
+ * Complexidade: O(V+E) com lista, O(V²) com matriz; usa fila circular FIFO manual.
  */
-static void executar_bfs(const RedeDeCidades *rede, int inicial, int usar_matriz) {
-    int visitado[MAXIMO_DE_CIDADES] = {0};
-    int nivel[MAXIMO_DE_CIDADES];
-    int fila[MAXIMO_DE_CIDADES];
+static int calcular_caminhos_bfs(const RedeDeCidades *rede, int inicial, int usar_matriz,
+                                 int *visitado, int *nivel, int *pai, int *ordem_de_visita) {
     int inicio_da_fila = 0;
     int fim_da_fila = 0;
     int quantidade_na_fila = 0;
-    int ordem_de_visita[MAXIMO_DE_CIDADES];
     int quantidade_visitada = 0;
 
     for (int vertice = 0; vertice < rede->quantidade_de_cidades; vertice++) {
+        visitado[vertice] = 0;
         nivel[vertice] = -1;
+        pai[vertice] = SEM_CIDADE_ANTERIOR;
     }
+
+    int fila[MAXIMO_DE_CIDADES];
     visitado[inicial] = 1;
     nivel[inicial] = 0;
     fila[fim_da_fila] = inicial;
@@ -410,8 +526,10 @@ static void executar_bfs(const RedeDeCidades *rede, int inicial, int usar_matriz
         if (usar_matriz) {
             for (int vizinho = 0; vizinho < rede->quantidade_de_cidades; vizinho++) {
                 if (rede->matriz_de_adjacencia[atual][vizinho] > 0.0 && !visitado[vizinho]) {
+                    /* Marca ao enfileirar para que cada vértice entre na fila uma única vez. */
                     visitado[vizinho] = 1;
                     nivel[vizinho] = nivel[atual] + 1;
+                    pai[vizinho] = atual;
                     fila[fim_da_fila] = vizinho;
                     fim_da_fila = (fim_da_fila + 1) % MAXIMO_DE_CIDADES;
                     quantidade_na_fila++;
@@ -422,8 +540,10 @@ static void executar_bfs(const RedeDeCidades *rede, int inicial, int usar_matriz
                  estrada != NULL; estrada = estrada->proxima_estrada) {
                 int vizinho = estrada->indice_da_cidade_de_destino;
                 if (!visitado[vizinho]) {
+                    /* Guarda o pai antes de enfileirar, formando a árvore da busca. */
                     visitado[vizinho] = 1;
                     nivel[vizinho] = nivel[atual] + 1;
+                    pai[vizinho] = atual;
                     fila[fim_da_fila] = vizinho;
                     fim_da_fila = (fim_da_fila + 1) % MAXIMO_DE_CIDADES;
                     quantidade_na_fila++;
@@ -431,6 +551,23 @@ static void executar_bfs(const RedeDeCidades *rede, int inicial, int usar_matriz
             }
         }
     }
+    return quantidade_visitada;
+}
+
+/*
+ * executar_bfs
+ * O que faz: Exibe a ordem e os níveis da BFS, além dos vértices não alcançados.
+ * Parâmetros: rede é o grafo; inicial é o vértice de partida; usar_matriz escolhe a representação.
+ * Retorno: nenhum.
+ * Complexidade: O(V+E) com lista ou O(V²) com matriz; a busca usa fila circular FIFO manual.
+ */
+static void executar_bfs(const RedeDeCidades *rede, int inicial, int usar_matriz) {
+    int visitado[MAXIMO_DE_CIDADES];
+    int nivel[MAXIMO_DE_CIDADES];
+    int pai[MAXIMO_DE_CIDADES];
+    int ordem_de_visita[MAXIMO_DE_CIDADES];
+    int quantidade_visitada =
+        calcular_caminhos_bfs(rede, inicial, usar_matriz, visitado, nivel, pai, ordem_de_visita);
 
     printf("\n--- BFS (%s; complexidade %s) ---\n",
            usar_matriz ? "matriz" : "lista",
@@ -448,6 +585,42 @@ static void executar_bfs(const RedeDeCidades *rede, int inicial, int usar_matriz
     printf("Estrutura auxiliar: FILA (FIFO)\n");
 }
 
+/*
+ * exibir_caminho_bfs
+ * O que faz: Reconstrói pelos pais e exibe o caminho BFS da origem até o destino.
+ * Parâmetros: rede contém os nomes; origem e destino são índices; pai contém a árvore BFS.
+ * Retorno: quantidade de arestas do caminho, ou -1 se o destino não foi alcançado.
+ * Complexidade: O(V), para reconstruir e imprimir o caminho.
+ */
+static int exibir_caminho_bfs(const RedeDeCidades *rede, int origem, int destino, const int *pai) {
+    if (origem != destino && pai[destino] == SEM_CIDADE_ANTERIOR) {
+        printf("Destino não alcançável a partir da origem.\n");
+        return -1;
+    }
+
+    int caminho_invertido[MAXIMO_DE_CIDADES];
+    int quantidade_de_vertices = 0;
+    for (int vertice = destino; vertice != SEM_CIDADE_ANTERIOR; vertice = pai[vertice]) {
+        caminho_invertido[quantidade_de_vertices++] = vertice;
+        if (vertice == origem) {
+            break;
+        }
+    }
+    if (caminho_invertido[quantidade_de_vertices - 1] != origem) {
+        printf("Destino não alcançável a partir da origem.\n");
+        return -1;
+    }
+
+    for (int posicao = quantidade_de_vertices - 1; posicao >= 0; posicao--) {
+        printf("%s%s", rede->nomes_das_cidades[caminho_invertido[posicao]],
+               posicao > 0 ? " -> " : "");
+    }
+    int quantidade_de_arestas = quantidade_de_vertices - 1;
+    printf(" (%d %s)\n", quantidade_de_arestas,
+           quantidade_de_arestas == 1 ? "aresta" : "arestas");
+    return quantidade_de_arestas;
+}
+
 typedef struct {
     const RedeDeCidades *rede;
     int *visitado;
@@ -455,7 +628,15 @@ typedef struct {
     int quantidade_visitada;
 } ContextoDaBuscaEmProfundidade;
 
+/*
+ * visitar_em_profundidade
+ * O que faz: Visita recursivamente os vizinhos e registra a entrada e saída de cada vértice.
+ * Parâmetros: contexto mantém a rede, visitados e ordem; atual é o índice visitado agora.
+ * Retorno: nenhum.
+ * Complexidade: O(V+E) no total da busca; usa a pilha de chamadas da recursão.
+ */
 static void visitar_em_profundidade(ContextoDaBuscaEmProfundidade *contexto, int atual) {
+    /* Marca a entrada antes de explorar os vizinhos para evitar revisitas e ciclos infinitos. */
     contexto->visitado[atual] = 1;
     contexto->ordem_de_visita[contexto->quantidade_visitada++] = atual;
     printf("  Entrada: %s\n", contexto->rede->nomes_das_cidades[atual]);
@@ -466,9 +647,17 @@ static void visitar_em_profundidade(ContextoDaBuscaEmProfundidade *contexto, int
             visitar_em_profundidade(contexto, vizinho);
         }
     }
+    /* A saída é registrada depois que todos os vizinhos foram examinados. */
     printf("  Saída:   %s\n", contexto->rede->nomes_das_cidades[atual]);
 }
 
+/*
+ * executar_dfs
+ * O que faz: Executa e exibe a DFS recursiva, níveis de entrada/saída e não alcançados.
+ * Parâmetros: rede é o grafo; inicial é o índice de partida.
+ * Retorno: nenhum.
+ * Complexidade: O(V+E); usa a pilha de chamadas da recursão.
+ */
 static void executar_dfs(const RedeDeCidades *rede, int inicial) {
     int visitado[MAXIMO_DE_CIDADES] = {0};
     int ordem_de_visita[MAXIMO_DE_CIDADES];
@@ -493,6 +682,121 @@ static void executar_dfs(const RedeDeCidades *rede, int inicial) {
     printf("Estrutura auxiliar: PILHA DE CHAMADAS (recursão)\n");
 }
 
+/*
+ * buscar_caminho_dfs_recursivo
+ * O que faz: Procura o destino por DFS e guarda os vértices do ramo encontrado.
+ * Parâmetros: rede é o grafo; atual e destino são índices; visitado marca os vértices; caminho e quantidade_de_vertices recebem o trajeto.
+ * Retorno: 1 se encontrou destino, ou 0 se não existe caminho a partir do ramo.
+ * Complexidade: O(V+E) no pior caso; usa a pilha de chamadas da recursão.
+ */
+static int buscar_caminho_dfs_recursivo(const RedeDeCidades *rede, int atual, int destino,
+                                        int *visitado, int *caminho, int *quantidade_de_vertices) {
+    visitado[atual] = 1;
+    caminho[(*quantidade_de_vertices)++] = atual;
+    if (atual == destino) {
+        return 1;
+    }
+
+    for (const Estrada *estrada = rede->lista_de_adjacencia[atual];
+         estrada != NULL; estrada = estrada->proxima_estrada) {
+        int vizinho = estrada->indice_da_cidade_de_destino;
+        if (!visitado[vizinho] &&
+            buscar_caminho_dfs_recursivo(rede, vizinho, destino, visitado, caminho,
+                                         quantidade_de_vertices)) {
+            return 1;
+        }
+    }
+    /* Remove da sequência o vértice atual ao retroceder de um ramo sem destino. */
+    (*quantidade_de_vertices)--;
+    return 0;
+}
+
+/*
+ * executar_dfs_ate_destino
+ * O que faz: Executa DFS da origem ao destino e imprime o primeiro caminho encontrado.
+ * Parâmetros: rede é o grafo; origem e destino são índices de cidades.
+ * Retorno: quantidade de arestas do caminho, ou -1 se o destino não for alcançável.
+ * Complexidade: O(V+E) no pior caso; usa a pilha de chamadas da recursão.
+ */
+static int executar_dfs_ate_destino(const RedeDeCidades *rede, int origem, int destino) {
+    int visitado[MAXIMO_DE_CIDADES] = {0};
+    int caminho[MAXIMO_DE_CIDADES];
+    int quantidade_de_vertices = 0;
+    if (!buscar_caminho_dfs_recursivo(rede, origem, destino, visitado, caminho,
+                                      &quantidade_de_vertices)) {
+        printf("Destino não alcançável a partir da origem.\n");
+        return -1;
+    }
+
+    for (int posicao = 0; posicao < quantidade_de_vertices; posicao++) {
+        printf("%s%s", rede->nomes_das_cidades[caminho[posicao]],
+               posicao + 1 < quantidade_de_vertices ? " -> " : "");
+    }
+    int quantidade_de_arestas = quantidade_de_vertices - 1;
+    printf(" (%d %s)\n", quantidade_de_arestas,
+           quantidade_de_arestas == 1 ? "aresta" : "arestas");
+    return quantidade_de_arestas;
+}
+
+/*
+ * executar_comparacao_de_caminhos
+ * O que faz: Solicita origem/destino e compara os caminhos produzidos por BFS e DFS.
+ * Parâmetros: rede é o grafo consultado.
+ * Retorno: nenhum.
+ * Complexidade: O(V+E) para cada busca pela lista.
+ */
+static void executar_comparacao_de_caminhos(const RedeDeCidades *rede) {
+    if (rede->quantidade_de_cidades == 0) {
+        printf("Grafo vazio: não é possível comparar caminhos.\n");
+        return;
+    }
+    printf("\nVértices disponíveis:\n");
+    exibir_cidades_numeradas(rede);
+
+    char texto_da_origem[TAMANHO_MAXIMO_DO_NOME];
+    char texto_do_destino[TAMANHO_MAXIMO_DO_NOME];
+    if (!ler_texto_do_teclado("Vértice de origem (nome ou número): ", texto_da_origem,
+                              sizeof texto_da_origem) ||
+        !ler_texto_do_teclado("Vértice de destino (nome ou número): ", texto_do_destino,
+                              sizeof texto_do_destino)) {
+        return;
+    }
+    remover_espacos_das_pontas(texto_da_origem);
+    remover_espacos_das_pontas(texto_do_destino);
+    int origem = localizar_cidade_digitada(rede, texto_da_origem);
+    int destino = localizar_cidade_digitada(rede, texto_do_destino);
+    if (origem < 0 || destino < 0) {
+        printf("Origem ou destino inexistente ou inválido.\n");
+        return;
+    }
+    if (origem == destino) {
+        printf("A origem e o destino devem ser vértices diferentes.\n");
+        return;
+    }
+
+    int visitado[MAXIMO_DE_CIDADES];
+    int nivel[MAXIMO_DE_CIDADES];
+    int pai[MAXIMO_DE_CIDADES];
+    int ordem_de_visita[MAXIMO_DE_CIDADES];
+    calcular_caminhos_bfs(rede, origem, 0, visitado, nivel, pai, ordem_de_visita);
+
+    printf("\nCaminho encontrado pela BFS: ");
+    int quantidade_de_arestas_bfs = exibir_caminho_bfs(rede, origem, destino, pai);
+    printf("Caminho encontrado pela DFS: ");
+    int quantidade_de_arestas_dfs = executar_dfs_ate_destino(rede, origem, destino);
+    printf("A BFS visita por níveis usando fila FIFO; por isso, em um grafo não ponderado, o primeiro caminho encontrado tem o menor número de arestas. A DFS segue um ramo até o fim usando a pilha de chamadas e não garante esse mínimo.\n");
+    if (quantidade_de_arestas_bfs >= 0 && quantidade_de_arestas_bfs == quantidade_de_arestas_dfs) {
+        printf("Neste caso, os caminhos coincidiram em quantidade de arestas.\n");
+    }
+}
+
+/*
+ * executar_bfs_interativa
+ * O que faz: Solicita um vértice inicial e executa a BFS pela lista de adjacência.
+ * Parâmetros: rede é o grafo consultado.
+ * Retorno: nenhum.
+ * Complexidade: O(V+E), além da leitura e validação da entrada.
+ */
 static void executar_bfs_interativa(const RedeDeCidades *rede) {
     int inicial = solicitar_vertice_inicial(rede);
     if (inicial >= 0) {
@@ -500,6 +804,13 @@ static void executar_bfs_interativa(const RedeDeCidades *rede) {
     }
 }
 
+/*
+ * executar_dfs_interativa
+ * O que faz: Solicita um vértice inicial e executa a DFS recursiva.
+ * Parâmetros: rede é o grafo consultado.
+ * Retorno: nenhum.
+ * Complexidade: O(V+E), além da leitura e validação da entrada.
+ */
 static void executar_dfs_interativa(const RedeDeCidades *rede) {
     int inicial = solicitar_vertice_inicial(rede);
     if (inicial >= 0) {
@@ -511,6 +822,13 @@ static void executar_dfs_interativa(const RedeDeCidades *rede) {
  *  COMPARAÇÃO DE REPRESENTAÇÕES
  * ===================================================================== */
 
+/*
+ * contar_arestas_direcionadas
+ * O que faz: Conta os nós de todas as listas de adjacência.
+ * Parâmetros: rede é o grafo consultado.
+ * Retorno: número total de arestas direcionadas.
+ * Complexidade: O(V+E).
+ */
 static int contar_arestas_direcionadas(const RedeDeCidades *rede) {
     int quantidade_de_arestas = 0;
     for (int origem = 0; origem < rede->quantidade_de_cidades; origem++) {
@@ -522,6 +840,35 @@ static int contar_arestas_direcionadas(const RedeDeCidades *rede) {
     return quantidade_de_arestas;
 }
 
+/*
+ * rede_tem_todas_as_arestas_reciprocas
+ * O que faz: Verifica se toda aresta existente possui uma aresta no sentido inverso.
+ * Parâmetros: rede é o grafo consultado.
+ * Retorno: 1 se existe ao menos uma aresta e todas têm recíproca; 0 caso contrário.
+ * Complexidade: O(V²), pela inspeção das células da matriz.
+ */
+static int rede_tem_todas_as_arestas_reciprocas(const RedeDeCidades *rede) {
+    int encontrou_aresta = 0;
+    for (int origem = 0; origem < rede->quantidade_de_cidades; origem++) {
+        for (int destino = 0; destino < rede->quantidade_de_cidades; destino++) {
+            if (rede->matriz_de_adjacencia[origem][destino] > 0.0) {
+                encontrou_aresta = 1;
+                if (rede->matriz_de_adjacencia[destino][origem] <= 0.0) {
+                    return 0;
+                }
+            }
+        }
+    }
+    return encontrou_aresta;
+}
+
+/*
+ * executar_comparacao_de_representacoes
+ * O que faz: Exibe matriz, lista, buscas e estimativas de espaço/densidade da rede.
+ * Parâmetros: rede é o grafo comparado.
+ * Retorno: nenhum.
+ * Complexidade: O(V²+E) para exibição, contagem e buscas.
+ */
 static void executar_comparacao_de_representacoes(const RedeDeCidades *rede) {
     if (rede->quantidade_de_cidades == 0) {
         printf("Grafo vazio: não há representações para comparar.\n");
@@ -548,6 +895,13 @@ static void executar_comparacao_de_representacoes(const RedeDeCidades *rede) {
                            ? (double)arestas / ((double)vertices * (double)(vertices - 1))
                            : 0.0;
     printf("\n--- Resumo de armazenamento ---\n");
+    if (arestas == 0) {
+        printf("Tipo da rede: direcionada (sem arestas)\n");
+    } else if (rede_tem_todas_as_arestas_reciprocas(rede)) {
+        printf("Tipo da rede: contém arestas nos dois sentidos (equivalente a não direcionado)\n");
+    } else {
+        printf("Tipo da rede: direcionada\n");
+    }
     printf("V=%d, E=%d (arestas direcionadas), densidade=%.1f%%\n",
            vertices, arestas, densidade * 100.0);
     printf("Matriz ativa: %zu células x %zu bytes = %zu bytes.\n",
@@ -567,6 +921,13 @@ static void executar_comparacao_de_representacoes(const RedeDeCidades *rede) {
  *  RELATÓRIO DE CONECTIVIDADE E CICLOS
  * ===================================================================== */
 
+/*
+ * percorrer_componente_de_alcance
+ * O que faz: Percorre por BFS todos os vértices alcançáveis a partir do inicial.
+ * Parâmetros: rede é o grafo; inicial é a origem; visitado marca o estado; ordem e quantidade recebem o resultado.
+ * Retorno: nenhum.
+ * Complexidade: O(V+E) no pior caso; usa uma fila circular FIFO manual.
+ */
 static void percorrer_componente_de_alcance(const RedeDeCidades *rede, int inicial,
                                             int *visitado, int *ordem, int *quantidade) {
     int fila[MAXIMO_DE_CIDADES];
@@ -595,22 +956,39 @@ static void percorrer_componente_de_alcance(const RedeDeCidades *rede, int inici
     }
 }
 
+/*
+ * detectar_ciclo_visitando
+ * O que faz: Procura um ciclo direcionado usando DFS e as cores branco, cinza e preto.
+ * Parâmetros: rede é o grafo; atual é o vértice explorado; cor guarda o estado de cada vértice.
+ * Retorno: 1 se encontrar ciclo, ou 0 se o ramo não contiver ciclo.
+ * Complexidade: O(V+E) no total; usa a pilha de chamadas da recursão.
+ */
 static int detectar_ciclo_visitando(const RedeDeCidades *rede, int atual, int *cor) {
-    cor[atual] = 1; /* cinza: está na pilha de chamadas */
+    /* Cinza significa que este vértice ainda está ativo na pilha de chamadas. */
+    cor[atual] = 1;
     for (const Estrada *estrada = rede->lista_de_adjacencia[atual];
          estrada != NULL; estrada = estrada->proxima_estrada) {
         int vizinho = estrada->indice_da_cidade_de_destino;
         if (cor[vizinho] == 1) {
+            /* Uma aresta para vértice cinza fecha um ciclo direcionado. */
             return 1;
         }
         if (cor[vizinho] == 0 && detectar_ciclo_visitando(rede, vizinho, cor)) {
             return 1;
         }
     }
-    cor[atual] = 2; /* preto: totalmente processado */
+    /* Preto significa que o vértice e seus vizinhos terminaram de ser explorados. */
+    cor[atual] = 2;
     return 0;
 }
 
+/*
+ * executar_relatorio_de_conectividade
+ * O que faz: Exibe graus, vértices isolados, coberturas de alcance e presença de ciclos.
+ * Parâmetros: rede é o grafo analisado.
+ * Retorno: nenhum.
+ * Complexidade: O(V²+E), incluindo graus e buscas repetidas.
+ */
 static void executar_relatorio_de_conectividade(const RedeDeCidades *rede) {
     if (rede->quantidade_de_cidades == 0) {
         printf("Grafo vazio: não há conectividade ou ciclos para analisar.\n");
@@ -676,6 +1054,13 @@ static void executar_relatorio_de_conectividade(const RedeDeCidades *rede) {
  *  FILA DE PRIORIDADE (HEAP MÍNIMA)
  * ===================================================================== */
 
+/*
+ * inicializar_fila_de_prioridade
+ * O que faz: Aloca e inicializa uma heap mínima para a fila de prioridade.
+ * Parâmetros: fila recebe a estrutura; capacidade_inicial define a capacidade inicial.
+ * Retorno: nenhum.
+ * Complexidade: O(capacidade_inicial) para alocar a memória.
+ */
 static void inicializar_fila_de_prioridade(FilaDePrioridade *fila, int capacidade_inicial) {
     fila->itens = malloc(sizeof(ItemDaFilaDePrioridade) * capacidade_inicial);
     if (fila->itens == NULL) {
@@ -686,6 +1071,13 @@ static void inicializar_fila_de_prioridade(FilaDePrioridade *fila, int capacidad
     fila->capacidade_total = capacidade_inicial;
 }
 
+/*
+ * inserir_na_fila_de_prioridade
+ * O que faz: Insere uma cidade na heap mínima, expandindo o vetor se necessário.
+ * Parâmetros: fila é a heap; distancia_acumulada é a prioridade; indice_da_cidade identifica o vértice.
+ * Retorno: nenhum.
+ * Complexidade: O(log n) por inserção, amortizado quando o vetor precisa crescer.
+ */
 static void inserir_na_fila_de_prioridade(FilaDePrioridade *fila, double distancia_acumulada,
                                           int indice_da_cidade) {
     if (fila->quantidade_de_itens == fila->capacidade_total) {
@@ -710,6 +1102,13 @@ static void inserir_na_fila_de_prioridade(FilaDePrioridade *fila, double distanc
     fila->itens[posicao_atual].indice_da_cidade = indice_da_cidade;
 }
 
+/*
+ * remover_menor_item_da_fila
+ * O que faz: Remove e devolve o item de menor distância da heap mínima.
+ * Parâmetros: fila é a heap não vazia.
+ * Retorno: item de menor distância acumulada.
+ * Complexidade: O(log n).
+ */
 static ItemDaFilaDePrioridade remover_menor_item_da_fila(FilaDePrioridade *fila) {
     ItemDaFilaDePrioridade item_de_menor_distancia = fila->itens[0];
     fila->quantidade_de_itens--;
@@ -741,9 +1140,13 @@ static ItemDaFilaDePrioridade remover_menor_item_da_fila(FilaDePrioridade *fila)
  *  ALGORITMO DE DIJKSTRA
  * ===================================================================== */
 
-/* Calcula o menor caminho a partir da cidade de origem.
- * Preenche distancias_minimas[] e cidade_anterior_no_caminho[] (usada para
- * reconstruir o trajeto). Retorna 1 se existe caminho até o destino. */
+/*
+ * calcular_menor_caminho
+ * O que faz: Calcula as distâncias mínimas ponderadas desde a origem com Dijkstra.
+ * Parâmetros: rede é o grafo; os índices indicam origem/destino; os vetores recebem distâncias e predecessores.
+ * Retorno: 1 se o destino é alcançável, ou 0 caso contrário.
+ * Complexidade: O((V+E) log E) com a heap mínima e as entradas atualizadas.
+ */
 static int calcular_menor_caminho(const RedeDeCidades *rede, int indice_da_cidade_de_origem,
                                   int indice_da_cidade_de_destino, double *distancias_minimas,
                                   int *cidade_anterior_no_caminho) {
@@ -787,7 +1190,13 @@ static int calcular_menor_caminho(const RedeDeCidades *rede, int indice_da_cidad
  *  ARQUIVOS: SALVAR E CARREGAR
  * ===================================================================== */
 
-/* Retorna 0 em caso de sucesso e -1 se não conseguiu abrir o arquivo */
+/*
+ * salvar_rede_em_arquivo
+ * O que faz: Salva cidades e arestas direcionadas no formato texto C;/E;.
+ * Parâmetros: rede contém os dados; nome_do_arquivo indica o destino.
+ * Retorno: 0 em caso de sucesso ou -1 se o arquivo não puder ser aberto.
+ * Complexidade: O(V+E), sem contar o custo proporcional à escrita dos nomes.
+ */
 static int salvar_rede_em_arquivo(const RedeDeCidades *rede, const char *nome_do_arquivo) {
     FILE *arquivo = fopen(nome_do_arquivo, "w");
     if (arquivo == NULL) {
@@ -808,13 +1217,20 @@ static int salvar_rede_em_arquivo(const RedeDeCidades *rede, const char *nome_do
     return 0;
 }
 
-/* Retorna a quantidade de cidades carregadas, ou -1 se não abriu o arquivo */
+/*
+ * carregar_rede_de_arquivo
+ * O que faz: Substitui a rede pelo conteúdo válido do arquivo e conta registros inválidos.
+ * Parâmetros: rede recebe os dados; nome_do_arquivo indica a origem; quantidade_de_linhas_ignoradas recebe o total ignorado.
+ * Retorno: quantidade de cidades carregadas ou -1 se o arquivo não abrir.
+ * Complexidade: O(L + V² + E), além das buscas por nomes e destinos durante o carregamento.
+ */
 static int carregar_rede_de_arquivo(RedeDeCidades *rede, const char *nome_do_arquivo,
                                     int *quantidade_de_linhas_ignoradas) {
     FILE *arquivo = fopen(nome_do_arquivo, "r");
     if (arquivo == NULL) {
         return -1;
     }
+    /* A rede existente só é limpa depois de confirmar que o arquivo abriu. */
     liberar_estradas_e_esvaziar_rede(rede);
     *quantidade_de_linhas_ignoradas = 0;
 
@@ -843,6 +1259,7 @@ static int carregar_rede_de_arquivo(RedeDeCidades *rede, const char *nome_do_arq
                 (*quantidade_de_linhas_ignoradas)++;
                 continue;
             }
+            /* Converte estritamente a distância e ignora valores inválidos ou não positivos. */
             char *final_da_conversao;
             double distancia_em_quilometros = strtod(texto_da_distancia, &final_da_conversao);
             while (*final_da_conversao != '\0' && isspace((unsigned char)*final_da_conversao)) {
@@ -867,6 +1284,13 @@ static int carregar_rede_de_arquivo(RedeDeCidades *rede, const char *nome_do_arq
  *  OPÇÕES DO MENU
  * ===================================================================== */
 
+/*
+ * exibir_menu_principal
+ * O que faz: Mostra as opções disponíveis no menu do programa.
+ * Parâmetros: nenhum.
+ * Retorno: nenhum.
+ * Complexidade: O(1), pois imprime um conjunto fixo de linhas.
+ */
 static void exibir_menu_principal(void) {
     printf("\n======= ANÁLISE E EXPLORAÇÃO DE GRAFOS =======\n");
     printf("1. Cadastrar vértice (cidade)\n");
@@ -881,16 +1305,31 @@ static void exibir_menu_principal(void) {
     printf("10. Salvar dados em arquivo\n");
     printf("11. Carregar dados de arquivo\n");
     printf("12. Listar cidades e estradas\n");
+    printf("13. Comparar caminho BFS x DFS\n");
     printf("0. Sair\n");
     printf("==============================================\n");
 }
 
+/*
+ * exibir_cidades_numeradas
+ * O que faz: Mostra as cidades com seus números de identificação.
+ * Parâmetros: rede contém os vértices a exibir.
+ * Retorno: nenhum.
+ * Complexidade: O(V).
+ */
 static void exibir_cidades_numeradas(const RedeDeCidades *rede) {
     for (int indice_da_cidade = 0; indice_da_cidade < rede->quantidade_de_cidades; indice_da_cidade++) {
         printf("  %2d. %s\n", indice_da_cidade + 1, rede->nomes_das_cidades[indice_da_cidade]);
     }
 }
 
+/*
+ * executar_cadastro_de_cidade
+ * O que faz: Lê, valida e cadastra uma nova cidade, exibindo o resultado.
+ * Parâmetros: rede é a estrutura modificada.
+ * Retorno: nenhum.
+ * Complexidade: O(V * N) na validação do nome.
+ */
 static void executar_cadastro_de_cidade(RedeDeCidades *rede) {
     char nome_digitado[TAMANHO_MAXIMO_DO_NOME];
     ler_texto_do_teclado("Nome da cidade: ", nome_digitado, sizeof nome_digitado);
@@ -908,6 +1347,13 @@ static void executar_cadastro_de_cidade(RedeDeCidades *rede) {
     }
 }
 
+/*
+ * executar_cadastro_de_estrada
+ * O que faz: Solicita origem, destino, distância e tipo de sentido antes de cadastrar a estrada.
+ * Parâmetros: rede é o grafo modificado.
+ * Retorno: nenhum.
+ * Complexidade: O(grau de saída) para cadastrar cada sentido, além da leitura e validação.
+ */
 static void executar_cadastro_de_estrada(RedeDeCidades *rede) {
     if (rede->quantidade_de_cidades < 2) {
         printf("Cadastre pelo menos duas cidades antes de criar uma estrada.\n");
@@ -940,8 +1386,23 @@ static void executar_cadastro_de_estrada(RedeDeCidades *rede) {
         printf("Distância inválida: informe um número maior que zero.\n");
         return;
     }
-    ler_texto_do_teclado("A estrada é de mão dupla? (s/n): ", resposta_sobre_mao_dupla, sizeof resposta_sobre_mao_dupla);
-    int estrada_de_mao_dupla = (tolower((unsigned char)resposta_sobre_mao_dupla[0]) != 'n');
+    printf("Estrada direcionada (->) cria só o sentido origem->destino; mão dupla (<->) cria os dois sentidos (grafo não direcionado).\n");
+    int estrada_de_mao_dupla;
+    while (1) {
+        if (!ler_texto_do_teclado("A estrada é de mão dupla? (s/n): ", resposta_sobre_mao_dupla,
+                                  sizeof resposta_sobre_mao_dupla)) {
+            return;
+        }
+        remover_espacos_das_pontas(resposta_sobre_mao_dupla);
+        if (strlen(resposta_sobre_mao_dupla) == 1) {
+            resposta_sobre_mao_dupla[0] = (char)tolower((unsigned char)resposta_sobre_mao_dupla[0]);
+            if (resposta_sobre_mao_dupla[0] == 's' || resposta_sobre_mao_dupla[0] == 'n') {
+                break;
+            }
+        }
+        printf("Resposta inválida. Digite 's' para mão dupla ou 'n' para somente um sentido.\n");
+    }
+    estrada_de_mao_dupla = resposta_sobre_mao_dupla[0] == 's';
 
     cadastrar_estrada_em_um_sentido(rede, indice_da_cidade_de_origem, indice_da_cidade_de_destino, distancia_em_quilometros);
     if (estrada_de_mao_dupla) {
@@ -952,6 +1413,13 @@ static void executar_cadastro_de_estrada(RedeDeCidades *rede) {
            distancia_em_quilometros);
 }
 
+/*
+ * executar_listagem_da_rede
+ * O que faz: Exibe cidades e estradas cadastradas em formato resumido.
+ * Parâmetros: rede é o grafo consultado.
+ * Retorno: nenhum.
+ * Complexidade: O(V² * grau de saída) devido à consulta de cada par de cidades na lista.
+ */
 static void executar_listagem_da_rede(const RedeDeCidades *rede) {
     if (rede->quantidade_de_cidades == 0) {
         printf("Nenhuma cidade cadastrada.\n");
@@ -990,7 +1458,13 @@ static void executar_listagem_da_rede(const RedeDeCidades *rede) {
     }
 }
 
-/* Mostra o trajeto em uma linha, o custo total e um desenho vertical do caminho */
+/*
+ * exibir_caminho_encontrado
+ * O que faz: Exibe a sequência de cidades, o custo e um desenho do caminho calculado.
+ * Parâmetros: rede contém os nomes; cidades_do_caminho e sua quantidade descrevem o trajeto; distancias_minimas contém os custos acumulados.
+ * Retorno: nenhum.
+ * Complexidade: O(k), onde k é a quantidade de cidades no caminho.
+ */
 static void exibir_caminho_encontrado(const RedeDeCidades *rede, const int *cidades_do_caminho,
                                       int quantidade_de_cidades_no_caminho, const double *distancias_minimas) {
     int indice_da_cidade_de_destino = cidades_do_caminho[quantidade_de_cidades_no_caminho - 1];
@@ -1029,6 +1503,13 @@ static void exibir_caminho_encontrado(const RedeDeCidades *rede, const int *cida
     printf("\n  Legenda: (O) origem   (D) destino\n");
 }
 
+/*
+ * executar_calculo_de_rota
+ * O que faz: Lê origem/destino e exibe a rota de menor distância calculada por Dijkstra.
+ * Parâmetros: rede é o grafo consultado.
+ * Retorno: nenhum.
+ * Complexidade: O((V+E) log E) para o cálculo com heap mínima.
+ */
 static void executar_calculo_de_rota(const RedeDeCidades *rede) {
     if (rede->quantidade_de_cidades < 2) {
         printf("Cadastre pelo menos duas cidades antes de calcular uma rota.\n");
@@ -1081,6 +1562,13 @@ static void executar_calculo_de_rota(const RedeDeCidades *rede) {
     exibir_caminho_encontrado(rede, cidades_do_caminho, quantidade_de_cidades_no_caminho, distancias_minimas);
 }
 
+/*
+ * executar_salvamento_em_arquivo
+ * O que faz: Solicita um nome de arquivo e salva nele a rede atual.
+ * Parâmetros: rede contém os dados a salvar.
+ * Retorno: nenhum.
+ * Complexidade: O(V+E), além da escrita dos registros.
+ */
 static void executar_salvamento_em_arquivo(const RedeDeCidades *rede) {
     char nome_do_arquivo[128];
     ler_texto_do_teclado("Nome do arquivo (Enter para '" NOME_DO_ARQUIVO_PADRAO "'): ", nome_do_arquivo,
@@ -1095,6 +1583,13 @@ static void executar_salvamento_em_arquivo(const RedeDeCidades *rede) {
     }
 }
 
+/*
+ * executar_carregamento_de_arquivo
+ * O que faz: Solicita um arquivo, substitui a rede pelo conteúdo carregado e informa erros.
+ * Parâmetros: rede recebe os dados do arquivo.
+ * Retorno: nenhum.
+ * Complexidade: proporcional ao tamanho do arquivo e às buscas realizadas durante o carregamento.
+ */
 static void executar_carregamento_de_arquivo(RedeDeCidades *rede) {
     char nome_do_arquivo[128];
     ler_texto_do_teclado("Nome do arquivo (Enter para '" NOME_DO_ARQUIVO_PADRAO "'): ", nome_do_arquivo,
@@ -1119,6 +1614,13 @@ static void executar_carregamento_de_arquivo(RedeDeCidades *rede) {
  *  PROGRAMA PRINCIPAL
  * ===================================================================== */
 
+/*
+ * main
+ * O que faz: Inicializa a rede, processa as opções do menu e libera recursos ao encerrar.
+ * Parâmetros: nenhum.
+ * Retorno: código de saída zero ao terminar normalmente.
+ * Complexidade: depende das operações escolhidas pelo usuário.
+ */
 int main(void) {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);   /* para exibir acentos corretamente no Windows */
@@ -1164,6 +1666,7 @@ int main(void) {
             case 10: executar_salvamento_em_arquivo(&rede_de_cidades); break;
             case 11: executar_carregamento_de_arquivo(&rede_de_cidades); break;
             case 12: executar_listagem_da_rede(&rede_de_cidades); break;
+            case 13: executar_comparacao_de_caminhos(&rede_de_cidades); break;
             case 0: printf("Encerrando o programa. Até logo!\n"); break;
             default: printf("Opção inválida. Tente novamente.\n");
         }

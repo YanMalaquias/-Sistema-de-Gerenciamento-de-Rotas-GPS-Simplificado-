@@ -30,7 +30,7 @@ A struct da rede mantém uma matriz `double[100][100]`. Distância positiva repr
 Cada vértice possui uma lista encadeada de arestas de saída, cada nó contendo destino e distância. Os destinos são mantidos em ordem crescente do número da cidade, garantindo ordem de busca determinística e igual à varredura das colunas da matriz.
 
 - Espaço: O(V+E), com V ponteiros e E nós.
-- Consulta de aresta na lista: O(grau de saída), até O(V).
+- Consulta, inserção e atualização de aresta na lista: O(grau de saída), até O(V), pois a implementação procura duplicatas e mantém os destinos ordenados.
 - Percorrer todos os vizinhos da rede: O(V+E).
 
 Na execução registrada do teste com V=8, E=5 e GCC/MinGW de 64 bits, a parte ativa da matriz ocupou 64 x 8 = 512 bytes. A lista foi estimada como 8 x 8 + 5 x 24 = 184 bytes. A struct reserva 80.000 bytes para a matriz máxima de 100 x 100, independentemente do número de cidades em uso. O tamanho do nó e do ponteiro depende da plataforma; o programa calcula esses valores com `sizeof`.
@@ -56,6 +56,18 @@ A DFS é recursiva. Marca o vértice na entrada, percorre cada vizinho ainda nã
 - Não garante caminho com menor número de arestas, pois pode aprofundar em um ramo antes de explorar os demais.
 
 Em ambas as buscas, os vizinhos são percorridos pelo número crescente da cidade. Essa decisão foi adotada explicitamente para produzir sequências reproduzíveis e equivalentes nas implementações de BFS por lista e matriz.
+
+### BFS x DFS: caminho com menos arestas
+
+O arquivo `teste_caminho_minimo.txt` contém dois caminhos de Fortaleza até Russas. A opção 13 foi executada depois de carregar esse arquivo; a saída real da comparação foi:
+
+```text
+Caminho encontrado pela BFS: Fortaleza -> Aracati -> Russas (2 arestas)
+Caminho encontrado pela DFS: Fortaleza -> Pacajus -> Canindé -> Quixadá -> Russas (4 arestas)
+A BFS visita por níveis usando fila FIFO; por isso, em um grafo não ponderado, o primeiro caminho encontrado tem o menor número de arestas. A DFS segue um ramo até o fim usando a pilha de chamadas e não garante esse mínimo.
+```
+
+A BFS garante o menor número de arestas porque descobre cada vértice no menor nível possível: todos os vértices a uma aresta são processados antes dos que ficam a duas, e assim por diante. A DFS aprofunda no primeiro ramo disponível (pela ordem crescente do índice da cidade) antes de retroceder, portanto pode encontrar um caminho mais longo primeiro. Essa comparação minimiza arestas, não a distância ponderada em quilômetros; Dijkstra continua responsável pela menor distância.
 
 ## 5. Comparação e análise
 
@@ -168,3 +180,7 @@ O projeto mantém simultaneamente as duas representações, permitindo observar 
 7. Quando escolher matriz ou lista, relacionando densidade, memória e custo de consulta.
 8. Por que um par de estradas recíprocas forma ciclo direcionado de comprimento 2.
 9. O que o relatório chama de cobertura por alcance e por que não equivale a componentes fortemente conexas.
+
+## 9. Autoria e uso de ferramentas
+
+O grupo desenvolveu e compreende o código entregue. Trechos de terceiros ou produzidos com apoio de ferramentas foram revisados pelo grupo e serão explicados na defesa. **Complemento do grupo:** [descrever aqui as contribuições, fontes consultadas e revisões realizadas].

@@ -68,6 +68,7 @@ Na inicialização, o programa carrega `rotas.txt` automaticamente quando esse a
 | 10 | Salvar a rede. Enter usa `rotas.txt`; outro nome grava em um arquivo escolhido. |
 | 11 | Carregar um arquivo, substituindo a rede atual; linhas inválidas são ignoradas e contabilizadas. |
 | 12 | Manter a listagem tradicional de cidades e estradas. |
+| 13 | Comparar caminho BFS x DFS entre uma origem e um destino, mostrando o número de arestas e explicando a diferença. |
 | 0 | Encerrar e liberar a memória das arestas. |
 
 O limite é de 100 cidades. A ordem das vizinhas nas buscas é crescente pelo número da cidade (índice de cadastro), tanto na lista quanto na matriz. Uma estrada de mão dupla é armazenada como duas arestas direcionadas.
@@ -75,7 +76,7 @@ O limite é de 100 cidades. A ordem das vizinhas nas buscas é crescente pelo n�
 ## Representações e algoritmos
 
 - **Matriz:** `double[V][V]`; zero indica que não há estrada, e valores positivos guardam distâncias. Consulta de aresta O(1), armazenamento O(V²) e BFS pela matriz O(V²).
-- **Lista:** uma lista encadeada de arestas de saída por cidade; armazenamento O(V+E), BFS/DFS O(V+E). A matriz permanece sincronizada com a lista no cadastro, atualização de distância e carregamento; ambas são limpas ao substituir a rede.
+- **Lista:** uma lista encadeada de arestas de saída por cidade; armazenamento O(V+E), consulta e inserção/atualização O(grau de saída) devido à busca de duplicatas e à manutenção da ordem dos vizinhos, BFS/DFS O(V+E). A matriz permanece sincronizada com a lista no cadastro, atualização de distância e carregamento; ambas são limpas ao substituir a rede.
 - **BFS:** usa fila circular manual e vetor de visitados; descobre os vértices por níveis e minimiza o número de arestas em grafos não ponderados.
 - **DFS:** recursiva; a pilha de chamadas guarda a exploração em profundidade. Não garante caminho com menos arestas.
 
@@ -98,5 +99,6 @@ Cadastre as cidades antes das arestas que as usam. Cada linha `E` representa um 
 - `teste_limites.txt`: contém uma cidade isolada, uma parte desconexa e arestas inválidas (cidade inexistente, distância zero e distância não numérica).
 - `teste_vazio.txt`: contém somente um comentário, ignorado pelo carregador, e representa o grafo vazio.
 - `teste_vertice_unico.txt`: contém apenas uma cidade isolada.
+- `teste_caminho_minimo.txt`: demonstra caminhos de tamanhos diferentes entre Fortaleza e Russas; BFS encontra 2 arestas e DFS encontra 4.
 
 O arquivo `RELATORIO.md` documenta as decisões, os resultados observados e os pontos de defesa oral.
